@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kawaii Painter: AI Aesthetic Generator</title>
+    <!-- Load Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Cute/Rounded Fonts --><link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Open Sans', sans-serif;
+            color: #4A4A4A; /* Darker grey for text for readability */
+            /* Background image from user's request */
+            background-image: url('https://i.pinimg.com/736x/21/98/41/219841d4cb2575d822ac0a75a312b7c7.jpg');
+            background-size: cover; /* Cover the entire viewport */
+            background-position: center; /* Center the image */
+            background-attachment: fixed; /* Keep background fixed when scrolling */
+            /* Add a subtle overlay to make text more readable against the busy background */
+            position: relative;
+            z-index: 1; /* Ensure body is above overlay */
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.4); /* Semi-transparent white overlay for readability */
+            backdrop-filter: blur(2px); /* Slightly blur the background for softness */
+            z-index: -1; /* Place overlay behind content */
+        }
+
+        h1, h2, button {
+            font-family: 'Fredoka One', cursive; /* A bold, rounded, cute font */
+        }
+        /* Custom spinner for cuteness */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .spinner {
+            border: 5px solid rgba(255, 255, 255, 0.4);
+            border-top-color: #9ECFAD; /* Matcha Green */
+            border-radius: 50%;
+            width: 4rem;
+            height: 4rem;
+            animation: spin 1s linear infinite;
+        }
+        /* Matcha-themed custom shadows */
+        .cute-shadow {
+            box-shadow: 0 8px 0px 0 #D4EEBE; /* Lighter matcha green bottom shadow */
+        }
+        .cute-shadow-hover:hover {
+            transform: translateY(-2px); /* Lift slightly on hover */
+            box-shadow: 0 10px 0px 0 #D4EEBE; /* Deeper shadow on hover */
+        }
+        .button-press:active {
+            transform: translateY(4px); /* Press effect */
+            box-shadow: 0 4px 0px 0 #D4EEBE; /* Reduced shadow on press */
+        }
+        /* New custom scrollbar for cuteness (Webkit browsers) */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.5); /* Semi-transparent track */
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #9ECFAD; /* Matcha green thumb */
+            border-radius: 5px;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7DB894; /* Darker matcha green on hover */
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="min-h-screen p-4 sm:p-6 flex flex-col items-center justify-center">
+
+        <!-- Header --><header class="text-center py-6 w-full max-w-lg">
+            <h1 class="text-6xl sm:text-7xl font-extrabold text-[#7DB894] mb-3 leading-tight tracking-wide drop-shadow-lg">
+                Kawaii Matcha Painter
+            </h1>
+            <p class="text-xl sm:text-2xl text-[#E0BBE4] font-semibold drop-shadow-sm">
+                Sip your inspiration, paint with AI! 🍵
+            </p>
+        </header>
+
+        <!-- Input Section --><div class="w-full max-w-lg bg-white p-6 sm:p-8 rounded-[3rem] shadow-2xl cute-shadow border-4 border-[#D4EEBE] mb-8">
+            <label for="prompt-input" class="block text-xl font-bold text-[#7DB894] mb-3">
+                Dream up something sweet! 🌸
+            </label>
+            <input
+                type="text"
+                id="prompt-input"
+                placeholder="A tiny boba tea smiling in a field of cherry blossoms, pastel illustration"
+                class="w-full p-4 mb-5 border-4 border-[#D4EEBE] rounded-2xl text-lg text-gray-700 placeholder-gray-400 focus:border-[#7DB894] focus:ring-4 focus:ring-[#9ECFAD] transition-all duration-300 outline-none"
+            />
+            <button
+                id="generate-button"
+                class="w-full py-4 bg-[#9ECFAD] text-white text-2xl font-bold rounded-2xl cute-shadow cute-shadow-hover button-press transition-all duration-200 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+                onclick="generateImage()"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mr-3 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.05 14.803l-2.071 2.07a1 1 0 01-1.414 0l-1.396-1.396a1 1 0 010-1.414l2.07-2.071m4.243-4.242l2.071-2.07a1 1 0 011.414 0l1.396 1.396a1 1 0 010 1.414l-2.07 2.071m-4.242-4.242l-7.071 7.071m4.243-4.242l-2.071 2.07a1 1 0 01-1.414 0l-1.396-1.396a1 1 0 010-1.414l2.07-2.071m4.243-4.242l2.071-2.07a1 1 0 011.414 0l1.396 1.396a1 1 0 010 1.414l-2.07 2.071m-4.242-4.242l-7.071 7.071M12 21a9 9 0 110-18 9 9 0 010 18zM15 9a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                Whisk Up Art!
+            </button>
+            <p id="error-message" class="text-sm text-red-500 mt-3 text-center hidden font-medium drop-shadow-sm"></p>
+        </div>
+
+        <!-- Output Section (Image/Loading) --><div id="output-area" class="w-full max-w-lg min-h-[350px] flex justify-center items-center">
+            <div id="loading-state" class="hidden flex-col items-center justify-center p-8 bg-white/70 rounded-full cute-shadow">
+                <div class="spinner"></div>
+                <p class="mt-5 text-xl text-[#7DB894] font-semibold drop-shadow-sm">Steeping your masterpiece...</p>
+            </div>
+
+            <div id="image-container" class="hidden flex-col items-center justify-center w-full">
+                <img id="generated-image" src="" alt="AI Generated Aesthetic Image" class="w-full h-auto rounded-[3rem] shadow-2xl border-4 border-white cute-shadow object-cover max-w-full" style="aspect-ratio: 1/1;">
+                <button
+                    id="download-button"
+                    class="mt-6 px-8 py-4 bg-[#7DB894] text-white text-xl font-bold rounded-2xl cute-shadow cute-shadow-hover button-press transition-all duration-200 flex items-center"
+                    onclick="downloadImage()"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 mr-3" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L10 11.586l1.293-1.293a1 1 0 111.414 1.414l-2 2a1 1 0 01-1.414 0l-2-2a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v7a1 1 0 11-2 0V4a1 1 0 011-1z" clip-rule="evenodd" />
+                    </svg>
+                    Save My Matcha!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Using Pollinations.ai for free image generation (Stable Diffusion based)
+        const API_URL = `https://image.pollinations.ai/prompt/`;
+
+        const promptInput = document.getElementById('prompt-input');
+        const generateButton = document.getElementById('generate-button');
+        const loadingState = document.getElementById('loading-state');
+        const imageContainer = document.getElementById('image-container');
+        const generatedImage = document.getElementById('generated-image');
+        const errorMessage = document.getElementById('error-message');
+
+        /**
+         * Generic fetch function with exponential backoff for retries.
+         * @param {string} url - The API endpoint URL.
+         * @param {object} options - Fetch options (method, headers, body).
+         * @param {number} maxRetries - Maximum number of retries.
+         * * FIX: Restructured the loop to ensure the function ALWAYS throws an error if it fails
+         * to return a response, which prevents the outer function from receiving 'undefined'.
+         */
+        async function fetchWithRetry(url, options, maxRetries = 3) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    
+                    // 1. Success
+                    if (response.ok) {
+                        return response;
+                    }
+
+                    // 2. Handle non-retryable errors (400, 403) or throw on last retry
+                    if (response.status === 400 || response.status === 403) {
+                        const errorText = await response.text();
+                        throw new Error(`API returned status ${response.status}: ${errorText}`);
+                    }
+                    
+                    if (i === maxRetries - 1) {
+                         // Throw a clear error if the last request fails for any other reason (e.g., 5xx errors)
+                        throw new Error(`API failed after all retries. Last status: ${response.status}`);
+                    }
+
+                    // 3. Prepare to retry for other non-OK status codes (5xx, 429)
+                    const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                    console.warn(`Non-OK status (${response.status}), retrying in ${delay / 1000}s...`);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    
+                } catch (error) {
+                    // This handles network errors (connection refused, timeout) or errors explicitly thrown above.
+                    if (i === maxRetries - 1) {
+                        console.error("Fetch failed after all retries:", error);
+                        // Re-throw the error so generateImage can catch it
+                        throw error;
+                    }
+                    
+                    // Retry delay for network errors
+                    const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                    console.warn(`Network error encountered, retrying in ${delay / 1000}s...`);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+            // FINAL SAFETY: If the loop finishes without returning a response, 
+            // something went wrong in the flow; ensure an error is thrown.
+            throw new Error("Maximum number of API request retries exceeded without successful response.");
+        }
+
+        /**
+         * Generates the image using Pollinations.ai (free Stable Diffusion API).
+         */
+        async function generateImage() {
+            const userPrompt = promptInput.value.trim();
+
+            if (!userPrompt) {
+                errorMessage.textContent = "Oops! Please imagine something cute for me to draw!";
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+
+            // Hide previous results and errors
+            imageContainer.classList.add('hidden');
+            errorMessage.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+            generateButton.disabled = true;
+
+            // Enhance the prompt for the model to ensure aesthetic/cute results
+            const enhancedPrompt = `Ultra cute, kawaii, aesthetic, matcha green and soft pink pastel colors, clean lines, minimalist vector art, sticker style, white background, high quality, square aspect ratio, ${userPrompt}.`;
+
+            // Pollinations.ai uses URL parameters for the prompt
+            const imageUrl = `${API_URL}${encodeURIComponent(enhancedPrompt)}?width=512&height=512&seed=42&model=flux`;
+
+            try {
+                // Pollinations.ai returns the image directly, so we set the src to the generated URL
+                generatedImage.src = imageUrl;
+                generatedImage.onload = () => {
+                    imageContainer.classList.remove('hidden');
+                    loadingState.classList.add('hidden');
+                    generateButton.disabled = false;
+                };
+                generatedImage.onerror = () => {
+                    errorMessage.textContent = "Woopsie! My magic got tangled. Try a different prompt.";
+                    errorMessage.classList.remove('hidden');
+                    loadingState.classList.add('hidden');
+                    generateButton.disabled = false;
+                };
+
+            } catch (error) {
+                errorMessage.textContent = `Uh oh! Seems like a connection issue. Error: ${error.message}`;
+                errorMessage.classList.remove('hidden');
+                loadingState.classList.add('hidden');
+                generateButton.disabled = false;
+            }
+        }
+
+        /**
+         * Triggers the download of the generated image.
+         */
+        function downloadImage() {
+            const imageURL = generatedImage.src;
+            if (imageURL) {
+                const link = document.createElement('a');
+                link.href = imageURL;
+                link.download = 'kawaii_painter_art.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+    </script>
+
+</body>
+</html>

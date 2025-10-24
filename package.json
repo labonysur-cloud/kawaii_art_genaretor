@@ -1,0 +1,16 @@
+{
+  "name": "kawai-photo",
+  "version": "1.0.0",
+  "description": "Kawaii Painter: AI Aesthetic Generator Web App",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "kawaii",
+    "ai",
+    "painter",
+    "web-app"
+  ],
+  "author": "",
+  "license": "ISC"
+}
